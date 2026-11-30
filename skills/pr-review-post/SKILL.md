@@ -81,6 +81,7 @@ project the PRs belong to. A theme with no project reads as random. Write
 headings as `Project: theme`, in plain words, never by repo:
 - `Chat per user: multiple users can see the agent's edits live`
 - `Software factory: removing AWS CodeArtifact from our repos (PEE-3812)`
+- `Chat agent foundations: chat autocompaction (PEE-1347)`
 - The project name alone when the PRs are a mix with no shared theme:
   `Connectors`.
 - The theme says what the change does and for whom, or where it lands ("from
@@ -99,6 +100,10 @@ with keywords `PRs needing review` or `ready for review`. Read its thread.
   new post.
 - **Holds.** If someone in the thread asked to hold PRs (a release freeze, say),
   respect it and say so.
+- **PRs Zarif is still reviewing.** He opens PRs non-draft and sometimes reviews
+  them himself before asking anyone else. Before writing the post, list the PRs
+  that were not in the last post and ask in plain text which ones he is still
+  reviewing. Leave those out of the post.
 
 ## 4. Write the post
 
