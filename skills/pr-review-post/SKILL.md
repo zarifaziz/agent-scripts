@@ -100,11 +100,6 @@ with keywords `PRs needing review` or `ready for review`. Read its thread.
   new post.
 - **Holds.** If someone in the thread asked to hold PRs (a release freeze, say),
   respect it and say so.
-- **PRs Zarif is still reviewing.** He opens PRs non-draft and sometimes reviews
-  them himself before asking anyone else. Before writing the post, list the PRs
-  that were not in the last post and ask in plain text which ones he is still
-  reviewing. Leave those out of the post.
-
 ## 4. Write the post
 
 Format, exactly:
