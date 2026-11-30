@@ -76,12 +76,15 @@ their tickets differ. A connector alarm and the chat approval cards both go
 under "Connectors". Only a PR with no project goes under "General fixes", and
 that heading is left out when nothing is under it.
 
-Name each topic after the project, in plain words, never by repo:
-- The project name alone when it says enough: `Connectors`.
-- Otherwise the project name, a colon, then what the change does and for whom:
-  `Chat per user: multiple users can see the agent's edits live`.
-- Say where a change lands when the name alone is vague:
-  `Removing AWS CodeArtifact from our repos (PEE-3812)`.
+Every heading starts with the Linear project name, so a reviewer knows which
+project the PRs belong to. A theme with no project reads as random. Write
+headings as `Project: theme`, in plain words, never by repo:
+- `Chat per user: multiple users can see the agent's edits live`
+- `Software factory: removing AWS CodeArtifact from our repos (PEE-3812)`
+- The project name alone when the PRs are a mix with no shared theme:
+  `Connectors`.
+- The theme says what the change does and for whom, or where it lands ("from
+  our repos"), not just the feature's name.
 - Add a `(PEE-N)` only when every PR in the group is one ticket. A group that
   mixes tickets gets no ticket id.
 
