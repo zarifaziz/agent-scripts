@@ -70,9 +70,20 @@ PR that meets these 3 gets the same note.
 - any check with `bucket` `fail` (name it)
 - `evals_gate` still `PENDING`: evals haven't run, so it can't merge
 
-**Topics:** PRs that share a `PEE-` ticket go together first. Then PRs in the
-same feature. Everything left goes under "General fixes". Name each topic in
-plain words, never by repo.
+**Topics:** group by Linear project, not by ticket. Look up each PR's `PEE-`
+ticket (`get_issue`) and put PRs from the same project together, even when
+their tickets differ. A connector alarm and the chat approval cards both go
+under "Connectors". Only a PR with no project goes under "General fixes", and
+that heading is left out when nothing is under it.
+
+Name each topic after the project, in plain words, never by repo:
+- The project name alone when it says enough: `Connectors`.
+- Otherwise the project name, a colon, then what the change does and for whom:
+  `Chat per user: multiple users can see the agent's edits live`.
+- Say where a change lands when the name alone is vague:
+  `Removing AWS CodeArtifact from our repos (PEE-3812)`.
+- Add a `(PEE-N)` only when every PR in the group is one ticket. A group that
+  mixes tickets gets no ticket id.
 
 ## 3. Check the last post
 
