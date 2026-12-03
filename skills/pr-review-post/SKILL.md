@@ -1,11 +1,11 @@
 ---
 name: pr-review-post
-description: Draft Zarif's "PRs needing review :thankyou:" post for the PeerAI #eng Slack channel from his open peertechbio PRs, grouped by topic with raw links, and flag any PR that a reviewer can't act on yet. Use when asked for "my PRs that need review", "PRs needing review", "the eng channel post", "PRs to post on #eng", "bump my PRs", or "draft my review post".
+description: Draft Zarif's "PRs needing review :thankyou:" post for the PeerAI #eng-pr-reviews-external Slack channel from his open peertechbio PRs, grouped by topic with raw links, and flag any PR that a reviewer can't act on yet. Use when asked for "my PRs that need review", "PRs needing review", "the eng channel post", "PRs to post on #eng-pr-reviews-external", "bump my PRs", or "draft my review post".
 ---
 
 # PR review post
 
-Builds the post Zarif puts in #eng (`C0AADR7490S`) to ask for reviews. The output
+Builds the post Zarif puts in #eng-pr-reviews-external (`C06PKGSB341`) to ask for reviews. The output
 is a draft for him to paste. Never post it: he sends it himself.
 
 ## 1. Collect the PRs
@@ -91,12 +91,12 @@ headings as `Project: theme`, in plain words, never by repo:
 
 ## 3. Check the last post
 
-Search Slack for Zarif's last post in #eng: `from:<@U0BJ007A03V> in:<#C0AADR7490S>`,
+Search Slack for Zarif's last post in #eng-pr-reviews-external: `from:<@U0BJ007A03V> in:<#C06PKGSB341>`,
 with keywords `PRs needing review` or `ready for review`. Read its thread.
 
 - **Bump or new post.** If the post is under a week old and any of its PRs is
   still open, suggest a **reply in that thread** with the full list of PRs that go
-  in the post, old and new. Remind the user to tick "Also send to #eng". Otherwise, suggest a
+  in the post, old and new. Remind the user to tick "Also send to #eng-pr-reviews-external". Otherwise, suggest a
   new post.
 - **Holds.** If someone in the thread asked to hold PRs (a release freeze, say),
   respect it and say so.
@@ -133,4 +133,4 @@ Give the post as plain lines at column 0, with no code block, quote or indent. B
 - Drafts
 
 Then offer the next step: merge the approved PRs, fix the flagged ones, or save the
-post as a Slack draft (`slack_send_message_draft`, channel `C0AADR7490S`).
+post as a Slack draft (`slack_send_message_draft`, channel `C06PKGSB341`).
