@@ -1,0 +1,13 @@
+{
+  "name": "product-video-studio",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test 'test/*.test.mjs' && .venv/bin/python -m pytest -q -rs test/",
+    "goldens": "UPDATE_GOLDENS=1 .venv/bin/python -m pytest -q test/test_fixture_film.py"
+  },
+  "dependencies": {
+    "playwright": "1.64.1"
+  }
+}

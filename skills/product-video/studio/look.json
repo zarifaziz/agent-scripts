@@ -1,0 +1,49 @@
+{
+  "colours": { "canvas": "#F7F4EF", "ink": "#191714", "accent": "#2563EB", "secondary": "#6B655D", "card": "#FFFFFF" },
+  "fonts": [
+    { "family": "Inter", "file": "fonts/Inter.ttf", "weight": "100 900", "style": "normal" },
+    { "family": "Instrument Serif", "file": "fonts/InstrumentSerif-Italic.ttf", "weight": "400", "style": "italic" }
+  ],
+  "type": {
+    "family": "Inter", "weight": 600, "tracking": "-0.025em", "lineHeight": 1.06,
+    "accent": { "family": "Instrument Serif", "style": "italic", "weight": 400, "size": "1.22em", "tracking": "-0.005em" }
+  },
+  "words": {
+    "mask": "inset(-0.4em -0.3em -0.16em -0.3em)",
+    "rise": 135, "damping": 0.72, "settle": 0.55, "exit": 0.32,
+    "showBefore": 0.2, "hideAfter": 0.4
+  },
+  "voice": { "label": "Narrated by an AI voice", "size": 22, "weight": 500, "tracking": "-0.005em" },
+  "logos": {
+    "rise": 1.6, "mask": "inset(-20px -40px 0 -40px)",
+    "label": { "size": 30, "weight": 500, "tracking": "-0.01em", "gap": 22 }
+  },
+  "card": {
+    "radius": 20,
+    "shadow": "0 30px 70px rgba(40, 28, 16, .12), 0 3px 10px rgba(40, 28, 16, .06)",
+    "riseFrom": 1100, "riseSettle": 0.75, "fallBy": 1150, "fallBeats": 1.5, "hideBeats": 2
+  },
+  "camera": { "max": 2.6, "springDamping": 0.72, "chainDamping": 0.9, "chainSettleBeats": 1.5, "pad": [300, 80] },
+  "formats": {
+    "16:9": {
+      "width": 1920, "height": 1080,
+      "slot": [800, 80, 1040, 920],
+      "headline": { "size": 74, "x": [120, 760], "y": [140, 940], "centre": 540, "align": "left" },
+      "hook": { "size": 104, "x": [0, 1920], "y": [470, 780], "top": 470, "align": "center" },
+      "chapter": { "size": 104, "x": [0, 1920], "y": [470, 780], "top": 470, "align": "center" },
+      "end": { "size": 72, "x": [120, 1800], "y": [520, 960], "top": 590, "align": "center" },
+      "logos": { "top": 300, "icon": 92, "gap": 120 },
+      "voiceLabel": { "top": 1018 }
+    },
+    "1:1": {
+      "width": 1080, "height": 1080,
+      "slot": [60, 330, 960, 690],
+      "headline": { "size": 58, "x": [60, 1020], "y": [60, 300], "bottom": 300, "align": "left" },
+      "hook": { "size": 80, "x": [60, 1020], "y": [240, 840], "centre": 540, "align": "center" },
+      "chapter": { "size": 80, "x": [60, 1020], "y": [240, 840], "centre": 540, "align": "center" },
+      "end": { "size": 56, "x": [60, 1020], "y": [560, 1020], "top": 640, "align": "center" },
+      "logos": { "top": 300, "icon": 76, "gap": 80 },
+      "voiceLabel": { "top": 1032 }
+    }
+  }
+}

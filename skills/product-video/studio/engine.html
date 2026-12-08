@@ -1,0 +1,256 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Studio</title>
+<!-- Every frame is a pure function of t: window.seek(t) sets every style from
+     t. No CSS animations, transitions, timers or requestAnimationFrame.
+     Times come from /timeline.mjs (beats on /film/kit/grid.json); look values
+     from look.json. ?format=16:9 or ?format=1:1 picks the layout. -->
+<style id="look"></style>
+<style>
+  html, body { margin: 0; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  #card { position: absolute; left: 0; top: 0; overflow: hidden; visibility: hidden; }
+  #cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #shot { display: block; }
+  .hl { position: absolute; visibility: hidden; }
+  /* The mask line: each word is clipped at its own baseline box; the inner
+     span rises from below it. clip-path (not overflow) keeps baselines aligned. */
+  .w { display: inline-block; }
+  .w > span { display: inline-block; will-change: transform; }
+  #logos { position: absolute; left: 0; display: flex; justify-content: center; }
+  .logo { display: flex; flex-direction: column; align-items: center; }
+  .logo > div { display: flex; flex-direction: column; align-items: center; }
+  .logo img { object-fit: contain; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="card"><div id="cam"><img id="shot" alt=""></div></div>
+  <div id="logos"></div>
+</div>
+<script type="module">
+import * as E from './engine.mjs';
+
+const FORMAT = new URLSearchParams(location.search).get('format') ?? '16:9';
+const stage = document.getElementById('stage');
+const card = document.getElementById('card');
+const cam = document.getElementById('cam');
+const shot = document.getElementById('shot');
+const json = async (url) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url.replace(/^\/film\//, '')} is missing from the film folder`);
+  return res.json();
+};
+
+let LOOK, LAYOUT, GRID, SHOTS, CARD, LINES, LOGOS, VOICE_LABEL;
+const TAKES = {};
+const sec = (beats) => beats * GRID.beat;
+
+function styleSheet() {
+  const { colours: c, type, words, logos } = LOOK, a = type.accent;
+  const fonts = LOOK.fonts.map((f) =>
+    `@font-face { font-family: '${f.family}'; src: url(${f.file}); font-weight: ${f.weight}; font-style: ${f.style}; }`);
+  document.getElementById('look').textContent = `${fonts.join('\n')}
+  html, body, #stage { width: ${LAYOUT.width}px; height: ${LAYOUT.height}px; background: ${c.canvas}; }
+  #stage { font-family: '${type.family}', sans-serif; color: ${c.ink}; }
+  #card { background: ${c.card}; border-radius: ${LOOK.card.radius}px; box-shadow: ${LOOK.card.shadow}; }
+  .hl { font-weight: ${type.weight}; letter-spacing: ${type.tracking}; line-height: ${type.lineHeight}; }
+  .w { clip-path: ${words.mask}; }
+  .w.accent > span { font-family: '${a.family}', serif; font-style: ${a.style}; font-weight: ${a.weight};
+                     color: ${c.accent}; font-size: ${a.size}; letter-spacing: ${a.tracking}; }
+  #logos { width: ${LAYOUT.width}px; top: ${LAYOUT.logos.top}px; gap: ${LAYOUT.logos.gap}px; }
+  .logo, .logo > div { gap: ${logos.label.gap}px; }
+  .logo { clip-path: ${logos.mask}; }
+  .logo img { width: ${LAYOUT.logos.icon}px; height: ${LAYOUT.logos.icon}px; }
+  .logo span { font-size: ${logos.label.size}px; font-weight: ${logos.label.weight}; color: ${c.secondary}; letter-spacing: ${logos.label.tracking}; }`;
+}
+
+async function loadTakes(timeline) {
+  const used = new Set(SHOTS.map((s) => s.take ?? s.still?.take).filter(Boolean));
+  for (const name of used) {
+    const dir = timeline.takes[name];
+    const frames = await json(`/film/${dir}/frames.json`);
+    const events = await fetch(`/film/${dir}/events.json`).then((r) => (r.ok ? r.json() : {}));
+    const viewport = frames.viewport ?? events.viewport ?? { width: 1600, height: 1000 };
+    TAKES[name] = { dir, list: frames.frames, marks: events.marks ?? {}, viewport };
+  }
+}
+
+// Each shot gets camera(t) and src(t) for the footage it shows in the card.
+function shotFootage(s) {
+  const slot = { x: LAYOUT.slot[0], y: LAYOUT.slot[1], w: LAYOUT.slot[2], h: LAYOUT.slot[3] };
+  const { max, pad, springDamping, chainDamping, chainSettleBeats } = LOOK.camera;
+  const view = (k, take) => E.frameRect(E.keyRect(k, TAKES[take].marks, pad), k.max ?? max, slot);
+  if (s.type === 'hook') {
+    const c = view(s.still, s.still.take);
+    return { take: s.still.take, camera: () => c, src: () => s.still.src };
+  }
+  const src = (t) => E.sourceAt(s.play, t, sec);
+  if (s.type === 'chain') {
+    const keys = s.path.map((k) => ({ t: sec(k.at), settle: sec(k.dur ?? chainSettleBeats), cam: view(k, s.take) }));
+    return { take: s.take, camera: (t) => E.track(keys, t, chainDamping), src };
+  }
+  const keys = s.camera.map((k) => ({ t: sec(k.at), dur: k.dur ? sec(k.dur) : 0, ease: k.ease, cam: view(k, s.take) }));
+  return { take: s.take, camera: (t) => E.cameraAt(keys, t, springDamping), src };
+}
+
+function buildLines() {
+  return SHOTS.flatMap((s) => s.lines).map((line) => {
+    const area = LAYOUT[line.place];
+    const el = document.createElement('div');
+    el.className = 'hl';
+    Object.assign(el.style, {
+      left: `${area.x[0]}px`, width: `${area.x[1] - area.x[0]}px`, textAlign: area.align,
+      fontSize: `${+(area.size * line.scale).toFixed(3)}px`,
+      top: `${area.top ?? area.centre ?? area.bottom}px`,
+      transform: area.centre != null ? 'translateY(-50%)' : area.bottom != null ? 'translateY(-100%)' : '',
+    });
+    const words = line.words.map((text, i) => {
+      const w = document.createElement('span');
+      w.className = 'w' + (i === line.accent ? ' accent' : '');
+      const inner = document.createElement('span');
+      inner.textContent = text;
+      w.appendChild(inner);
+      el.appendChild(w);
+      if (line.breaks.includes(i) && i < line.words.length - 1) el.appendChild(document.createElement('br'));
+      else if (i < line.words.length - 1) el.appendChild(document.createTextNode(' '));
+      return inner;
+    });
+    stage.appendChild(el);
+    return { line, area, el, words };
+  });
+}
+
+function buildLogos() {
+  const box = document.getElementById('logos');
+  return SHOTS.filter((s) => s.type === 'end').flatMap((s) => s.logos ?? []).map((l) => {
+    const item = document.createElement('div');
+    item.className = 'logo';
+    item.innerHTML = `<div><img src="/film/${l.src}" alt=""><span></span></div>`;
+    item.querySelector('span').textContent = l.label;
+    box.appendChild(item);
+    return { l, inner: item.firstChild };
+  });
+}
+
+function buildVoiceLabel() {
+  const { label, size, weight, tracking } = LOOK.voice;
+  const el = document.createElement('div');
+  el.id = 'ai-voice';
+  el.textContent = label;
+  Object.assign(el.style, {
+    position: 'absolute', left: '0', width: `${LAYOUT.width}px`, top: `${LAYOUT.voiceLabel.top}px`, textAlign: 'center',
+    fontSize: `${size}px`, fontWeight: String(weight), letterSpacing: tracking, color: LOOK.colours.secondary, visibility: 'hidden',
+  });
+  stage.appendChild(el);
+  return el;
+}
+
+// A line that does not fit its column or band stops the render.
+function checkFit() {
+  for (const { line, area, el } of LINES) {
+    const where = `the ${FORMAT} ${line.place === 'headline' ? 'headline space' : `${line.place} line space`}`;
+    const width = area.x[1] - area.x[0];
+    for (const w of el.querySelectorAll('.w')) {
+      const ww = w.getBoundingClientRect().width;
+      if (ww > width + 0.5) throw new Error(`line "${line.text}": the word "${w.textContent}" is ${Math.round(ww)} px wide, but ${where} is ${width} px wide. Shorten the word or lower the line's scale.`);
+    }
+    const box = el.getBoundingClientRect();
+    if (box.top < area.y[0] - 0.5 || box.bottom > area.y[1] + 0.5) {
+      throw new Error(`line "${line.text}" is ${Math.round(box.height)} px tall from y ${Math.round(box.top)}, but ${where} runs from y ${area.y[0]} to ${area.y[1]}. Shorten the line or lower its scale.`);
+    }
+  }
+}
+
+// Enter: rise out of the mask on a spring at the word's beat. Exit: keep rising, quickly.
+function riseY(t, enterBeat, outBeat) {
+  const { rise, settle, damping, exit } = LOOK.words;
+  const enter = 1 - E.spring(t - sec(enterBeat), settle, damping);
+  const leave = outBeat == null ? 0 : E.easeIn(E.clamp01((t - sec(outBeat)) / exit));
+  return enter * rise - leave * rise;
+}
+
+// A rise given in % of the element's height, in whole pixels. Chromium keeps a word's layer
+// rasterised at the subpixel offset it last had, so a fractional offset would make a frame
+// depend on the frames before it; whole pixels raster the same whatever came before.
+const wholePx = (percent, height) => Math.round((percent / 100) * height);
+
+function shotIndexAt(t) {
+  let i = 0;
+  while (i + 1 < SHOTS.length && sec(SHOTS[i + 1].at) <= t) i++;
+  return i;
+}
+
+window.seek = async function seek(t) {
+  const { showBefore, hideAfter } = LOOK.words;
+  for (const { line, el, words, heights } of LINES) {
+    const first = sec(line.beats[0]) - showBefore, last = line.out == null ? Infinity : sec(line.out) + hideAfter;
+    el.style.visibility = t >= first && t <= last ? 'visible' : 'hidden';
+    words.forEach((w, i) => { w.style.transform = `translateY(${wholePx(riseY(t, line.beats[i], line.out), heights[i])}px)`; });
+  }
+  for (const { l, inner, height } of LOGOS) inner.style.transform = `translateY(${wholePx(riseY(t, l.at, null) * LOOK.logos.rise, height)}px)`;
+
+  // A voiced film says so on its hook and its end card (OpenAI's usage policy, the EU AI Act).
+  if (VOICE_LABEL) VOICE_LABEL.style.visibility = ['hook', 'end'].includes(SHOTS[shotIndexAt(t)].type) ? 'visible' : 'hidden';
+
+  const plan = CARD[shotIndexAt(t)];
+  const { riseFrom, riseSettle, fallBy, fallBeats, hideBeats } = LOOK.card;
+  if (!plan || (plan.fall != null && t > sec(plan.fall + hideBeats))) { card.style.visibility = 'hidden'; return; }
+  card.style.visibility = 'visible';
+  const s = SHOTS[plan.show], local = Math.min(t, sec(s.end) - 1e-6);
+  const c = s.footage.camera(local);
+  if (![c.cx, c.cy, c.s, c.w, c.h].every(Number.isFinite)) {
+    throw new Error(`the camera at ${t.toFixed(3)} s is not a number (shot ${s.index + 1}, ${s.type} at beat ${s.at}): check its rects, marks and durs`);
+  }
+  const rise = plan.rise == null ? 0 : E.snapped((1 - E.spring(t - sec(plan.rise), riseSettle)) * riseFrom);
+  const fall = plan.fall == null ? 0 : E.easeIn(E.clamp01((t - sec(plan.fall)) / sec(fallBeats))) * fallBy;
+  const [sx, sy, sw, sh] = LAYOUT.slot;
+  const left = sx + (sw - c.w) / 2, top = sy + (sh - c.h) / 2 + rise + fall;
+  card.style.width = `${c.w.toFixed(2)}px`;
+  card.style.height = `${c.h.toFixed(2)}px`;
+  card.style.transform = `translate(${left.toFixed(2)}px, ${top.toFixed(2)}px)`;
+  cam.style.transform = `translate(${(c.w / 2 - c.cx * c.s).toFixed(3)}px, ${(c.h / 2 - c.cy * c.s).toFixed(3)}px) scale(${c.s.toFixed(5)})`;
+  const take = TAKES[s.footage.take];
+  cam.style.width = shot.style.width = `${take.viewport.width}px`;
+  cam.style.height = shot.style.height = `${take.viewport.height}px`;
+  const src = `/film/${take.dir}/${take.list[E.frameIndex(take.list, s.footage.src(local))].file}`;
+  if (!shot.src.endsWith(src)) { shot.src = src; await shot.decode(); }
+};
+
+async function start() {
+  const [look, grid, timeline] = await Promise.all([
+    json('look.json'), json('/film/kit/grid.json'), import('/timeline.mjs').then((m) => m.default),
+  ]);
+  LOOK = look; GRID = grid; LAYOUT = look.formats[FORMAT];
+  if (!LAYOUT) throw new Error(`unknown format "${FORMAT}": use ${Object.keys(look.formats).join(' or ')}`);
+  SHOTS = E.resolveShots(timeline, grid);
+  CARD = E.cardPlan(SHOTS);
+  styleSheet();
+  await loadTakes(timeline);
+  for (const s of SHOTS) if (s.take || s.still) s.footage = shotFootage(s);
+  LINES = buildLines();
+  LOGOS = buildLogos();
+  VOICE_LABEL = SHOTS.some((s) => typeof s.say === 'string' && s.say.trim()) ? buildVoiceLabel() : null;
+  const { type } = LOOK;
+  await document.fonts.load(`${type.weight} 74px "${type.family}"`);
+  await document.fonts.load(`${type.accent.style} ${type.accent.weight} 90px "${type.accent.family}"`);
+  await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode().catch(() => {})));
+  checkFit();
+  // Heights are read once, with the fonts and logos loaded; seek only writes styles.
+  for (const l of LINES) l.heights = l.words.map((w) => w.offsetHeight);
+  for (const l of LOGOS) l.height = l.inner.offsetHeight;
+  await seek(0);
+  const payoff = SHOTS.find((s) => s.payoff);
+  return {
+    format: FORMAT, width: LAYOUT.width, height: LAYOUT.height, fps: 30,
+    duration: sec(grid.bars * 4), bar: sec(4), bars: grid.bars,
+    payoff: payoff ? [sec(payoff.at), sec(payoff.end)] : null, beat: grid.beat,
+  };
+}
+
+window.ready = start();
+</script>
+</body>
+</html>
