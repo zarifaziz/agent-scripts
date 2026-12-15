@@ -93,8 +93,8 @@ Done when the latest diff has a YES from the blind reviewer and no open blockers
    product terms it relies on, then the bug. Include the before and after results, anything not checked, and known gaps.
 2. If the change is visible in the frontend, `/narrated-pr-demo`. Put the video **in the PR body** near the top: upload it
    as a comment, copy the `user-attachments` URL into the body, then delete the comment. Watch the frames first.
-   Set `DEMO_BASE_URL` to this branch's local app and skip the skill's dev-environment sign-in. If `OPENAI_API_KEY` is
-   unset, use a silent before and after recording instead. Delete the demo files afterwards without asking.
+   Set `DEMO_BASE_URL` to this branch's local app and skip the skill's dev-environment sign-in. Load
+   `OPENAI_API_KEY` from `backend/peer-api-svc/.env` for that one command, without printing it. Delete the demo files afterwards without asking.
 
 Keep private wikis, the metarepo and local paths out of the PR, code and issue.
 
