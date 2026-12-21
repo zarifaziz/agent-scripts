@@ -44,10 +44,12 @@ Put each PR in the first group it matches:
 
 | PR | Group |
 |---|---|
-| Approved: `reviewDecision` is `APPROVED`, or every human reviewer's latest review is `APPROVED` | Left out of the post. Offer to merge it |
+| Approved: `reviewDecision` is `APPROVED`, or every human reviewer's latest review is `APPROVED` | Left out of the post and offered for merge, unless another PR for the same feature is in the post: then it stays in that topic group with `(approved)` |
 | First line of the description matches `^\[PR made by the .* agent from the #ai-collective\]` | "AI collective PRs", last |
-| Its reviewers' requests are done (below) | "Re-review", first |
 | Anything else | A topic group |
+
+There is no "Re-review" group. A PR whose reviewers' requests are done stays in
+its topic group with a re-review note, so every PR for one feature sits together.
 
 Sort a stacked PR on its own first. If its parent is in the same group, list it
 right after the parent.
@@ -62,8 +64,8 @@ replies, and rule 3 covers threads):
 3. Every unresolved thread a human started ends with a comment from you.
 
 With no such review, the PR is not a re-review. For a re-review PR, write what
-was addressed after the URL, e.g. `(re-review: Box check done)`. An AI collective
-PR that meets these 3 gets the same note.
+was addressed after the URL, e.g. `(re-review: Box check done)`, and list it
+first in its group. An AI collective PR that meets these 3 gets the same note.
 
 **Flags** apply in any group, including approved PRs. List them under the post:
 - conflicts (`mergeable: CONFLICTING`)
@@ -107,10 +109,9 @@ Format, exactly:
 ```
 PRs needing review :thankyou:
 
-Re-review
-https://github.com/peertechbio/peer-api-svc/pull/889  (re-review: Box check done)
-
 <Topic in plain words>
+https://github.com/peertechbio/peer-api-svc/pull/889  (re-review: Box check done)
+https://github.com/peertechbio/peer-db-svc/pull/374  (approved)
 https://github.com/peertechbio/peer-fe/pull/1064
 https://github.com/peertechbio/peer-fe/pull/1072  (stacked on #1064)
 
