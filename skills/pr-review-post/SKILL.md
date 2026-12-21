@@ -125,6 +125,9 @@ https://github.com/peertechbio/peer-api-svc/pull/909
   after the URL.
 - Mark a stacked PR with `(stacked on #N)`.
 - No version labels like "v0", and never the words "seam" or "nits".
+- End with the reviewers' @mentions on their own line, after a blank line:
+  `@Nader Nasr @Leyla @Jackson Deng`. Zarif added this line himself when he
+  posted the draft on 2026-12-21.
 
 ## 5. Report
 
