@@ -5,8 +5,8 @@ description: Draft Zarif's "PRs needing review :thankyou:" post for the PeerAI #
 
 # PR review post
 
-Builds the post Zarif puts in #eng-pr-reviews-external (`C06PKGSB341`) to ask for reviews. The output
-is a draft for him to paste. Never post it: he sends it himself.
+Builds and sends the post asking for reviews in #eng-pr-reviews-external (`C06PKGSB341`). Zarif
+wants it sent, not handed back as a draft: "next time, just send it" (2026-12-22).
 
 ## 1. Collect the PRs
 
@@ -97,9 +97,9 @@ Search Slack for Zarif's last post in #eng-pr-reviews-external: `from:<@U0BJ007A
 with keywords `PRs needing review` or `ready for review`. Read its thread.
 
 - **Bump or new post.** If the post is under a week old and any of its PRs is
-  still open, suggest a **reply in that thread** with the full list of PRs that go
-  in the post, old and new. Remind the user to tick "Also send to #eng-pr-reviews-external". Otherwise, suggest a
-  new post.
+  still open, send a **reply in that thread** with the full list of PRs that go
+  in the post, old and new, with `reply_broadcast: true` so it also shows in the
+  channel. Otherwise, send a new post.
 - **Holds.** If someone in the thread asked to hold PRs (a release freeze, say),
   respect it and say so.
 ## 4. Write the post
@@ -126,15 +126,16 @@ https://github.com/peertechbio/peer-api-svc/pull/909
 - Mark a stacked PR with `(stacked on #N)`.
 - No version labels like "v0", and never the words "seam" or "nits".
 - End with the reviewers' @mentions on their own line, after a blank line:
-  `@Nader Nasr @Leyla @Jackson Deng`. Zarif added this line himself when he
-  posted the draft on 2026-12-21.
+  `<@U08DKU4BC4V> <@U09PA5GNUNP> <@U0AN426K57V>` (Nader Nasr, Leyla, Jackson Deng).
+  Zarif added this line himself when he posted the draft on 2026-12-21.
 
-## 5. Report
+## 5. Send and report
 
-Give the post as plain lines at column 0, with no code block, quote or indent. Below it, give one line each for:
+Send the post with `slack_send_message` (channel `C06PKGSB341`; for a bump, `thread_ts`
+of the last post and `reply_broadcast: true`). If nothing is left to ask for, send nothing
+and say so. Then report the message link and one line each for:
 - Approved PRs left out, ready to merge
 - Flagged PRs, with the flag
 - Drafts
 
-Then offer the next step: merge the approved PRs, fix the flagged ones, or save the
-post as a Slack draft (`slack_send_message_draft`, channel `C06PKGSB341`).
+Then offer the next step: merge the approved PRs or fix the flagged ones.
